@@ -1,31 +1,166 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
   <head>
-    <title>LA TV Shows | Home</title>
-    <meta name="description" content="A Catalog of Shows Set in Los Angeles" />
+    <title>Decades of Sound — A Music Catalog</title>
+    <meta
+      name="description"
+      content="An era-based music album catalog spanning decades and genres"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Google Fonts for typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="style.css" />
-    <script type="text/javascript" src="scripts.js"></script>
   </head>
 
   <body>
-    <header class="main-header">
-      <h1 class="title">LA TV Shows</h1>
+    <!-- HEADER: Hero section with title, description, and stats -->
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="header-brand">
+          <span class="header-label">est. every decade</span>
+          <h1 class="site-title">Decades<br /><em>of Sound</em></h1>
+          <p class="header-sub">
+            A curated catalog of albums that defined their era, spanning genres and decades. Explore the sounds that shaped music history.
+          </p>
+        </div>
+
+        <!-- Dynamic stats populated via JavaScript -->
+        <div class="header-stats">
+          <div class="stat"><span id="stat-total">0</span><small>Albums</small></div>
+          <div class="stat"><span id="stat-decades">0</span><small>Decades</small></div>
+          <div class="stat"><span id="stat-genres">0</span><small>Genres</small></div>
+        </div>
+      </div>
     </header>
-    <div id="card-container"></div>
-    <div class="card" style="display: none">
-      <div class="card-content">
-        <h2>TV Show Title</h2>
-        <img src="" alt="TV Show Poster" />
-        <ul>
-          <li>Bullet Point 1</li>
-          <li>Bullet Point 2</li>
-          <li>Bullet Point 3</li>
-        </ul>
+
+    <!-- CONTROLS BAR: Sticky search, filters, and sorting -->
+    <div class="controls-bar">
+      <div class="controls-inner">
+        <!-- Search input with icon and clear button -->
+        <div class="search-wrap">
+          <svg
+            class="search-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search artist or album…"
+            autocomplete="off"
+          />
+          <button class="clear-btn" id="clear-search" aria-label="Clear search">
+            ✕
+          </button>
+        </div>
+
+        <!-- Decade filter pills -->
+        <div class="filter-group">
+          <span class="filter-label">Era</span>
+          <div class="pill-row" id="decade-filters">
+            <button class="pill active" data-decade="all" type="button">All</button>
+            <button class="pill" data-decade="70s" type="button">70s</button>
+            <button class="pill" data-decade="80s" type="button">80s</button>
+            <button class="pill" data-decade="90s" type="button">90s</button>
+            <button class="pill" data-decade="00s" type="button">00s</button>
+            <button class="pill" data-decade="10s" type="button">10s</button>
+            <button class="pill" data-decade="20s" type="button">20s</button>
+          </div>
+        </div>
+
+        <!-- Genre dropdown populated dynamically -->
+        <div class="filter-group">
+          <span class="filter-label">Genre</span>
+          <select id="genre-select">
+            <option value="all">All Genres</option>
+          </select>
+        </div>
+
+        <!-- Sort dropdown options -->
+        <div class="filter-group">
+          <span class="filter-label">Sort</span>
+          <select id="sort-select">
+            <option value="default">Default</option>
+            <option value="year-asc">Year ↑</option>
+            <option value="year-desc">Year ↓</option>
+            <option value="rating-desc">Rating ↓</option>
+            <option value="artist-asc">Artist A–Z</option>
+          </select>
+        </div>
       </div>
     </div>
-    <div class="footer">
-      <button onclick="quoteAlert()">Get A Quote!</button>
-      <button onclick="removeLastCard()">Remove A Card!</button>
+
+    <!-- RESULTS BAR: Shows count and reset button -->
+    <div class="results-bar">
+      <span id="results-count"></span>
+      <button class="reset-btn" id="reset-btn" type="button">Reset all filters</button>
     </div>
+
+    <main>
+      <!-- Card container where album cards are dynamically injected -->
+      <div id="card-container" class="card-grid"></div>
+
+      <!-- Empty state message shown when no albums match filters -->
+      <div id="empty-state" class="empty-state" style="display: none">
+        <p>No albums found. Try adjusting your filters.</p>
+        <button onclick="resetAllFilters()" type="button">Reset filters</button>
+      </div>
+    </main>
+
+    <!-- HIDDEN TEMPLATE: Clone this for each album card -->
+    <div class="card" style="display:none;">
+      <div class="card-content">
+        <h2>Album Title</h2>
+        <img src="" alt="Album Cover" />
+        <ul>
+          <li>Artist</li>
+          <li>Year</li>
+          <li>Genre</li>
+        </ul>
+        <button class="tracks-btn">View Tracks</button>
+      </div>
+    </div>
+
+    <!-- TRACKS MODAL: Popup showing full tracklist -->
+    <div id="tracks-modal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" id="modal-backdrop"></div>
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-album-title">
+        <button id="modal-close" class="modal-close" aria-label="Close track list">✕</button>
+
+        <p class="modal-label">Track List</p>
+        <h2 id="modal-album-title">Album Title</h2>
+        <p id="modal-album-meta" class="modal-meta">Artist · Year · Genre</p>
+
+        <ol id="modal-track-list" class="track-list"></ol>
+      </div>
+    </div>
+
+    <!-- FOOTER: Additional actions and credits -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div>
+          <p class="footer-title">Decades of Sound</p>
+        </div>
+        <div class="footer-actions">
+          <button onclick="quoteAlert()" type="button">🎵 Random Quote</button>
+          <button onclick="removeLastCard()" type="button">Remove Last Card</button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Scripts: data (album collection), main logic, and tests -->
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+    <script src="tests.js"></script>
   </body>
 </html>
